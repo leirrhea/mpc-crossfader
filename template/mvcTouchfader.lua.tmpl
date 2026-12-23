@@ -1,0 +1,61 @@
+-- mvcTouchfader.lua - MPC OS 3.11 controller script: move the Project Crossfader ("touchfader" A/B)
+-- from one MIDI CC, for MPC hardware without a physical Touch Strip / crossfader.
+--
+-- Generated for MIDI channel @@CHANNEL1@@, CC @@CC@@.
+-- Install with mvcTouchfader.ini in the MPC's "MPC Documents/Devices" folder and enable
+-- Preferences > Enhancements > Enable Enhancements + Unverified Controller Scripts.
+-- CC value 0 = all A, 127 = all B. Uses mpc.force.crossfader.Move(value / 127.0).
+
+local deviceName = "mvcTouchfader"
+local MIDI_CHANNEL = @@CHANNEL0@@ -- zero-based: MIDI channel @@CHANNEL1@@
+local MIDI_CC = @@CC@@
+
+local function setCrossfader(value)
+    value = math.max(0, math.min(127, math.floor(tonumber(value) or 0)))
+    local ok, err = pcall(function()
+        if mpc.force and mpc.force.crossfader then
+            mpc.force.crossfader.Move(value / 127.0)
+        else
+            error("mpc.force.crossfader is not available")
+        end
+    end)
+    if not ok then
+        print("MVC_TOUCHFADER_ERROR " .. tostring(err))
+    end
+end
+
+function mvcTouchfader.HandleMIDICC(channel, cc, value)
+    if channel == MIDI_CHANNEL and cc == MIDI_CC then
+        setCrossfader(value)
+    end
+end
+
+function mvcTouchfader.HandleMIDINoteOn(channel, note, velocity)
+end
+
+function mvcTouchfader.HandleMIDINoteOff(channel, note, velocity)
+end
+
+function mvcTouchfader.HandleMIDISysex(sysexChars)
+end
+
+function mvcTouchfader.HandleTimer()
+end
+
+function mvcTouchfader.OnLoad()
+    local ok, err = pcall(function()
+        mvcTouchfader.mappings.script.AddCCToScript(MIDI_CHANNEL, MIDI_CC)
+    end)
+    if ok then
+        print("MVC_TOUCHFADER_READY channel=" .. (MIDI_CHANNEL + 1) .. " cc=" .. MIDI_CC)
+    else
+        print("MVC_TOUCHFADER_ERROR " .. tostring(err))
+    end
+end
+
+function mvcTouchfader.OnUnload()
+    pcall(function()
+        mvcTouchfader.mappings.script.RemoveCCToScript(MIDI_CHANNEL, MIDI_CC)
+    end)
+    print("MVC_TOUCHFADER_UNLOADED")
+end

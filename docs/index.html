@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPC Touchfader A/B Generator</title>
+<style>
+  :root {
+    --bg: #111318; --card: #191d25; --edge: #2c333f; --field: #0d1015;
+    --fg: #edf1f7; --dim: #a4afbf; --muted: #7e8a9c; --accent: #e83657; --accent2: #ffb347;
+    --ok: #55d46a; --err: #ff7b7b; --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font-family: "Segoe UI", system-ui, -apple-system, sans-serif; line-height: 1.5; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+  h1 { font-size: 26px; margin: 0; }
+  .tag { background: #2a1a1f; color: var(--accent); border: 1px solid #5a2333;
+         border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; }
+  .lead { color: var(--dim); max-width: 860px; margin: 4px 0 22px; }
+  .card { background: var(--card); border: 1px solid var(--edge); border-radius: var(--radius);
+          padding: 18px 18px 16px; margin: 0 0 18px; }
+  .card h2 { font-size: 16px; margin: 0 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  label { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase;
+          letter-spacing: .04em; margin-bottom: 5px; }
+  input, select { width: 100%; background: var(--field); color: var(--fg); border: 1px solid #343c49;
+                  border-radius: 8px; padding: 9px 10px; font: inherit; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .error { color: var(--err); font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .preview { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+  .filecard { border: 1px solid var(--edge); border-radius: 10px; overflow: hidden; background: #0e1116; }
+  .filebar { display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+             border-bottom: 1px solid var(--edge); background: #141821; }
+  .filebar strong { font-family: Consolas, monospace; font-size: 13px; flex: 1; }
+  pre { margin: 0; padding: 12px; overflow: auto; max-height: 360px;
+        font-family: Consolas, "Courier New", monospace; font-size: 12px; color: #dbe3ee; }
+  button { background: #232a35; color: var(--fg); border: 1px solid #3a4557; border-radius: 7px;
+           padding: 6px 11px; font: inherit; font-size: 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  ol { margin: 8px 0 0 20px; padding: 0; color: var(--dim); }
+  code { background: #0e1116; border: 1px solid var(--edge); border-radius: 4px;
+         padding: 1px 5px; font-family: Consolas, monospace; font-size: 12px; color: #ffd27f; }
+  .note { color: var(--muted); font-size: 13px; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 24px; }
+  a { color: var(--accent2); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>MPC Touchfader A/B Generator</h1>
+    <span class="tag">MPC OS 3.11+</span>
+  </header>
+  <p class="lead">
+    Move the MPC's <strong>Project Crossfader (Q-Link Edit &gt; Crossfader: Crossfader 1, A/B)</strong>
+    from any MIDI CC you choose &mdash; on MPC hardware that has no physical Touch Strip or Force
+    crossfader (MPC One, One+ and friends). The script calls the MPC's Lua
+    <code>mpc.force.crossfader.Move(value / 127.0)</code>, so CC value <strong>0 = all A</strong> and
+    <strong>127 = all B</strong>. Nothing is uploaded: the files are generated in your browser.
+  </p>
+
+  <div class="card">
+    <h2>1. Choose your CC and input port</h2>
+    <div class="grid">
+      <div>
+        <label for="channel">MIDI channel</label>
+        <select id="channel">
+          <option value="1" selected>1</option><option>2</option><option>3</option><option>4</option>
+          <option>5</option><option>6</option><option>7</option><option>8</option>
+          <option>9</option><option>10</option><option>11</option><option>12</option>
+          <option>13</option><option>14</option><option>15</option><option>16</option>
+        </select>
+        <div class="hint">The MIDI channel your controller sends the CC on.</div>
+      </div>
+      <div>
+        <label for="cc">CC number</label>
+        <input id="cc" type="number" min="0" max="127" step="1" value="20" inputmode="numeric">
+        <div class="hint">Pick an unused CC on your controller (0-127).</div>
+      </div>
+      <div>
+        <label for="port">MPC input port name</label>
+        <input id="port" type="text" value="MPC One + MPC Studio Live MIDI Port" spellcheck="false">
+        <div class="hint">Exactly as shown in MPC Preferences &gt; MIDI input ports (or
+          <code>/proc/asound/seq/clients</code>). With mpc-addin-remote use <code>MPC Remote Out</code>.</div>
+      </div>
+    </div>
+    <div id="error" class="error" role="alert"></div>
+    <div class="hint">
+      The Virtual Controller app's own Q-Link helper already uses MIDI channel 16, CC 20 on
+      <code>MPC Remote Out</code>; choose another channel/CC for a separate controller (or use that
+      one if you want to replace/duplicate the app bridge).
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Generated files</h2>
+    <div class="preview">
+      <div class="filecard">
+        <div class="filebar">
+          <strong>mvcTouchfader.lua</strong>
+          <button id="copyLua" type="button">Copy</button>
+          <button id="dlLua" class="primary" type="button">Download</button>
+        </div>
+        <pre id="luaOut"></pre>
+      </div>
+      <div class="filecard">
+        <div class="filebar">
+          <strong>mvcTouchfader.ini</strong>
+          <button id="copyIni" type="button">Copy</button>
+          <button id="dlIni" class="primary" type="button">Download</button>
+        </div>
+        <pre id="iniOut"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Install on the MPC</h2>
+    <ol>
+      <li>On the MPC: <strong>Preferences &gt; Enhancements</strong> &rarr; enable
+        <strong>Enable Enhancements</strong> and <strong>Unverified Controller Scripts</strong>.</li>
+      <li>Copy <code>mvcTouchfader.lua</code> and <code>mvcTouchfader.ini</code> to
+        <code>/storage/MPC Documents/Devices/</code> (USB drive, or over SSH:
+        <code>scp mvcTouchfader.* root@&lt;mpc-ip&gt;:"/storage/MPC Documents/Devices/"</code>).</li>
+      <li>Toggle <strong>Unverified Controller Scripts</strong> off and on again (or restart the
+        MPC) so the controller script loads. The journal should show
+        <code>MVC_TOUCHFADER_READY channel=&hellip; cc=&hellip;</code>.</li>
+      <li>Send the chosen CC from your controller (0 = all A, 127 = all B) while the MPC is on
+        <strong>Q-LINK EDIT &gt; CROSSFADER</strong> (or with tracks/programs assigned to sides A/B).</li>
+    </ol>
+    <p class="note">
+      The script maps only its selected channel/CC and needs MPC OS 3.11 or later. The MIDI
+      Control page's <em>Touch Strip</em> row on models without a strip does not send anything;
+      this script drives the Project Crossfader directly through Lua instead.
+    </p>
+  </div>
+
+  <footer>
+    Part of the <a href="https://github.com/leirrhea/mpc-virtual-controller">MPC Virtual Controller</a>
+    project &middot; MIT licensed &middot; generated locally in your browser.
+  </footer>
+</div>
+
+<script type="text/plain" id="lua-template">-- mvcTouchfader.lua - MPC OS 3.11 controller script: move the Project Crossfader ("touchfader" A/B)
+-- from one MIDI CC, for MPC hardware without a physical Touch Strip / crossfader.
+--
+-- Generated for MIDI channel @@CHANNEL1@@, CC @@CC@@.
+-- Install with mvcTouchfader.ini in the MPC's "MPC Documents/Devices" folder and enable
+-- Preferences > Enhancements > Enable Enhancements + Unverified Controller Scripts.
+-- CC value 0 = all A, 127 = all B. Uses mpc.force.crossfader.Move(value / 127.0).
+
+local deviceName = "mvcTouchfader"
+local MIDI_CHANNEL = @@CHANNEL0@@ -- zero-based: MIDI channel @@CHANNEL1@@
+local MIDI_CC = @@CC@@
+
+local function setCrossfader(value)
+    value = math.max(0, math.min(127, math.floor(tonumber(value) or 0)))
+    local ok, err = pcall(function()
+        if mpc.force and mpc.force.crossfader then
+            mpc.force.crossfader.Move(value / 127.0)
+        else
+            error("mpc.force.crossfader is not available")
+        end
+    end)
+    if not ok then
+        print("MVC_TOUCHFADER_ERROR " .. tostring(err))
+    end
+end
+
+function mvcTouchfader.HandleMIDICC(channel, cc, value)
+    if channel == MIDI_CHANNEL and cc == MIDI_CC then
+        setCrossfader(value)
+    end
+end
+
+function mvcTouchfader.HandleMIDINoteOn(channel, note, velocity)
+end
+
+function mvcTouchfader.HandleMIDINoteOff(channel, note, velocity)
+end
+
+function mvcTouchfader.HandleMIDISysex(sysexChars)
+end
+
+function mvcTouchfader.HandleTimer()
+end
+
+function mvcTouchfader.OnLoad()
+    local ok, err = pcall(function()
+        mvcTouchfader.mappings.script.AddCCToScript(MIDI_CHANNEL, MIDI_CC)
+    end)
+    if ok then
+        print("MVC_TOUCHFADER_READY channel=" .. (MIDI_CHANNEL + 1) .. " cc=" .. MIDI_CC)
+    else
+        print("MVC_TOUCHFADER_ERROR " .. tostring(err))
+    end
+end
+
+function mvcTouchfader.OnUnload()
+    pcall(function()
+        mvcTouchfader.mappings.script.RemoveCCToScript(MIDI_CHANNEL, MIDI_CC)
+    end)
+    print("MVC_TOUCHFADER_UNLOADED")
+end
+</script>
+<script type="text/plain" id="ini-template">[info]
+device=MPC Touchfader A/B (MIDI CC)
+manufacturer=MPC Touchfader A/B
+input=@@PORT@@
+script=mvcTouchfader.lua
+scriptVersion=1.0
+</script>
+<script>
+(function () {
+  "use strict";
+  var luaTmpl = document.getElementById("lua-template").textContent;
+  var iniTmpl = document.getElementById("ini-template").textContent;
+  var chEl = document.getElementById("channel");
+  var ccEl = document.getElementById("cc");
+  var portEl = document.getElementById("port");
+  var errEl = document.getElementById("error");
+  var luaOut = document.getElementById("luaOut");
+  var iniOut = document.getElementById("iniOut");
+  var dlLua = document.getElementById("dlLua");
+  var dlIni = document.getElementById("dlIni");
+  var current = { ok: false, lua: "", ini: "" };
+
+  function buildLua(channel, cc) {
+    return luaTmpl
+      .replace(/@@CHANNEL0@@/g, String(channel - 1))
+      .replace(/@@CHANNEL1@@/g, String(channel))
+      .replace(/@@CC@@/g, String(cc));
+  }
+  function buildIni(port) {
+    return iniTmpl.replace(/@@PORT@@/g, port);
+  }
+  function update() {
+    var channel = parseInt(chEl.value, 10);
+    var ccText = ccEl.value.trim();
+    var cc = Number(ccText);
+    var port = portEl.value.trim();
+    var err = "";
+    if (!(channel >= 1 && channel <= 16 && Math.floor(channel) === channel)) {
+      err = "MIDI channel must be 1-16.";
+    } else if (ccText === "" || !(cc >= 0 && cc <= 127 && Math.floor(cc) === cc)) {
+      err = "CC number must be 0-127.";
+    } else if (!port) {
+      err = "Enter the MPC MIDI input port name.";
+    } else if (port.indexOf(",") !== -1) {
+      err = "The input port name cannot contain a comma.";
+    } else if (/[\r\n]/.test(port)) {
+      err = "The input port name cannot contain a line break.";
+    }
+    errEl.textContent = err;
+    current.ok = !err;
+    if (current.ok) {
+      current.lua = buildLua(channel, cc);
+      current.ini = buildIni(port);
+      luaOut.textContent = current.lua;
+      iniOut.textContent = current.ini;
+    } else {
+      current.lua = "";
+      current.ini = "";
+      luaOut.textContent = "Fix the field above to generate the script.";
+      iniOut.textContent = "Fix the field above to generate the profile.";
+    }
+    dlLua.disabled = !current.ok;
+    dlIni.disabled = !current.ok;
+  }
+  function download(name, text) {
+    if (!current.ok) return;
+    var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function copy(text, btn) {
+    if (!current.ok) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        var old = btn.textContent; btn.textContent = "Copied";
+        setTimeout(function () { btn.textContent = old; }, 1200);
+      }, function () {});
+    }
+  }
+  chEl.addEventListener("change", update);
+  ccEl.addEventListener("input", update);
+  portEl.addEventListener("input", update);
+  dlLua.addEventListener("click", function () { download("mvcTouchfader.lua", current.lua); });
+  dlIni.addEventListener("click", function () { download("mvcTouchfader.ini", current.ini); });
+  document.getElementById("copyLua").addEventListener("click", function () { copy(current.lua, this); });
+  document.getElementById("copyIni").addEventListener("click", function () { copy(current.ini, this); });
+  update();
+})();
+</script>
+</body>
+</html>
