@@ -70,6 +70,11 @@ class TouchfaderGeneratorTests(unittest.TestCase):
         self.assertIn("mpc.force.crossfader.Move(value / 127.0)", html)
         self.assertIn("mvcTouchfader.ini", html)
         self.assertIn("MPC Remote Out", html)
+        self.assertIn('rel="icon" href="favicon.ico"', html)
+        self.assertIn('rel="icon" type="image/png" href="icon.png"', html)
+        self.assertIn('class="logo" src="icon.png"', html)
+        self.assertTrue((ROOT / "docs" / "favicon.ico").is_file())
+        self.assertTrue((ROOT / "docs" / "icon.png").is_file())
         self.assertIn("github-pages", (ROOT / ".github" / "workflows" / "pages.yml").read_text(
             encoding="utf-8").lower())
 
