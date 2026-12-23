@@ -34,6 +34,10 @@ Choose:
 Download `mvcTouchfader.lua` and `mvcTouchfader.ini`, then install them (below). The page builds
 the files in your browser - nothing is uploaded.
 
+**No add-in is required.** `mpc-addin-remote` is only needed by MPC Virtual Controller; this
+script listens directly on your MIDI controller's MPC input port (or the MPC's built-in MIDI
+port). Only pick `MPC Remote Out` if you actually use the add-in.
+
 > If the GitHub Pages URL is not live yet, it only needs **Settings > Pages > Source: GitHub
 > Actions** once on the repository; the included workflow deploys `docs/` on every push to `main`.
 > You can also open `docs/index.html` locally or use the CLI generator.
