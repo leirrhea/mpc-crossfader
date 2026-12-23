@@ -21,6 +21,8 @@ class TouchfaderGeneratorTests(unittest.TestCase):
         self.assertIn("RemoveCCToScript(MIDI_CHANNEL, MIDI_CC)", lua)
         self.assertIn("mpc.force.crossfader.Move(value / 127.0)", lua)
         self.assertIn("function mvcTouchfader.HandleMIDICC(channel, cc, value)", lua)
+        self.assertIn("local mapped = false", lua)
+        self.assertIn("if mapped then", lua)
         self.assertNotIn("@@", lua)
 
     def test_ini_template_substitution(self):

@@ -19,7 +19,7 @@ even though the object lives under `mpc.force`.
 
 Open the generator page (GitHub Pages, built from this repository's `main` branch):
 
-**https://leirrhea.github.io/mpc-touchfader/**
+**https://leirrhea.github.io/mpc-crossfader/**
 
 Choose:
 
@@ -102,6 +102,32 @@ used by the MPC Virtual Controller app's Q-Link helper.
   crossfader handle follows. The standalone generated script uses the same `AddCCToScript` +
   `mpc.force.crossfader.Move(value / 127.0)` calls as the verified helper.
 - No samples, copyrighted data, or code from Akai/Steinberg is included.
+
+## Following the OpenMPC script notes
+
+Before publishing this generator I checked the community notes in
+[`open-mpc/mpc-controllers`](https://github.com/open-mpc/mpc-controllers) (maintained by sd88me)
+and the new controller-script catalog section in
+[`open-mpc/mpc-vst-plugins`](https://github.com/open-mpc/mpc-vst-plugins/blob/main/docs/ADDING_TO_THE_CATALOG.md):
+
+- `.ini` starts with `[info]`, has `device`, `script` and `scriptVersion=1.0`, and **no `checksum`**
+  (unsigned source scripts load with **Unverified Controller Scripts** on MPC OS 3.11+).
+- The Lua script base name is plain (`mvcTouchfader`), the source is readable, and the script registers
+  its CC in `OnLoad` / removes it in `OnUnload`.
+- Per COMMUNITY C9, `OnLoad` can run more than once when the port reconnects, so the generated script
+  now guards against registering the CC twice.
+- The `input=` port must be the name of MPC's own ALSA sequencer client (check
+  `/proc/asound/seq/clients` on the MPC, or Preferences > MIDI). On a wrong name the script loads but
+  `OnLoad` never fires; the generator's port field is exactly this name.
+- `mpc.force.crossfader.Move` is listed under the Force API in the notes; our live test on an MPC
+  One+ (MPC OS 3.11.0.12) confirms the object exists there too and moves the Project Crossfader
+  linearly with normalised 0.0-1.0 values. The Project Crossfader page's title (`Crossfader 1`) and
+  the A/B assignment work the same.
+- The catalog's new `catalog/controllers.json` entries are fixed controller packages (one `.ini` +
+  `.lua` folder, a zip on a GitHub release, a real-device test report). This generator deliberately
+  produces **per-user** files (channel/CC/input port), so it is a utility rather than a fixed
+  controller listing; the generated files follow the same package rules and can be zipped into a
+  controller folder with `tools/package_controller.py` once a port and CC are chosen.
 
 ## Repository layout
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MPC Touchfader A/B Generator</title>
+<title>MPC Crossfader A/B Generator</title>
 <style>
   :root {
     --bg: #111318; --card: #191d25; --edge: #2c333f; --field: #0d1015;
@@ -53,7 +53,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>MPC Touchfader A/B Generator</h1>
+    <h1>MPC Crossfader A/B Generator</h1>
     <span class="tag">MPC OS 3.11+</span>
   </header>
   <p class="lead">
@@ -141,8 +141,7 @@
   </div>
 
   <footer>
-    Part of the <a href="https://github.com/leirrhea/mpc-virtual-controller">MPC Virtual Controller</a>
-    project &middot; MIT licensed &middot; generated locally in your browser.
+    MPC Crossfader A/B &middot; MIT licensed &middot; generated locally in your browser &middot; see <a href="https://github.com/leirrhea/mpc-crossfader#readme">README</a>.
   </footer>
 </div>
 
@@ -157,6 +156,7 @@
 local deviceName = "mvcTouchfader"
 local MIDI_CHANNEL = @@CHANNEL0@@ -- zero-based: MIDI channel @@CHANNEL1@@
 local MIDI_CC = @@CC@@
+local mapped = false
 
 local function setCrossfader(value)
     value = math.max(0, math.min(127, math.floor(tonumber(value) or 0)))
@@ -191,10 +191,14 @@ function mvcTouchfader.HandleTimer()
 end
 
 function mvcTouchfader.OnLoad()
+    if mapped then
+        return
+    end
     local ok, err = pcall(function()
         mvcTouchfader.mappings.script.AddCCToScript(MIDI_CHANNEL, MIDI_CC)
     end)
     if ok then
+        mapped = true
         print("MVC_TOUCHFADER_READY channel=" .. (MIDI_CHANNEL + 1) .. " cc=" .. MIDI_CC)
     else
         print("MVC_TOUCHFADER_ERROR " .. tostring(err))
@@ -202,9 +206,12 @@ function mvcTouchfader.OnLoad()
 end
 
 function mvcTouchfader.OnUnload()
-    pcall(function()
-        mvcTouchfader.mappings.script.RemoveCCToScript(MIDI_CHANNEL, MIDI_CC)
-    end)
+    if mapped then
+        mapped = false
+        pcall(function()
+            mvcTouchfader.mappings.script.RemoveCCToScript(MIDI_CHANNEL, MIDI_CC)
+        end)
+    end
     print("MVC_TOUCHFADER_UNLOADED")
 end
 </script>
