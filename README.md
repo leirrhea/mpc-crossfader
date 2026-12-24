@@ -1,5 +1,7 @@
 # MPC Touchfader A/B (Project Crossfader over MIDI CC)
 
+![MPC Crossfader A/B - generator + Project Crossfader on the MPC](docs/preview.png)
+
 A tiny MPC OS 3.11 controller script that lets you move the MPC's **Project Crossfader
 (Q-Link Edit > Crossfader: Crossfader 1, Side A/B)** from any MIDI CC you choose. It is meant for
 MPC hardware that has **no physical Touch Strip or Force-style crossfader** (MPC One / One+ and
