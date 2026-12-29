@@ -2,13 +2,14 @@
 
 [![Generator](https://img.shields.io/badge/generator-open-e83657?style=for-the-badge)](https://leirrhea.github.io/mpc-crossfader/)
 [![Platforms](https://img.shields.io/badge/MPC%20OS%203.11%2B%20%C2%B7%20MIDI%20controller%20%C2%B7%20MIDI%20CC-2C2C32?style=for-the-badge)](#install-on-the-mpc)
-[![Pages CI](https://img.shields.io/github/actions/workflow/status/leirrhea/mpc-crossfader/pages.yml?branch=main&label=pages&style=for-the-badge)](https://github.com/leirrhea/mpc-crossfader/actions/workflows/pages.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/leirrhea/mpc-crossfader/ci.yml?branch=main&label=tests&style=for-the-badge)](https://github.com/leirrhea/mpc-crossfader/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2C2C32?style=for-the-badge)](LICENSE)
 
 [**🌐&nbsp;Open generator**](https://leirrhea.github.io/mpc-crossfader/) &nbsp;·&nbsp;
 [**⚡&nbsp;Quick start**](#quick-start-dynamic-generator-page) &nbsp;·&nbsp;
 [**⌨&nbsp;CLI generator**](#cli-generator) &nbsp;·&nbsp;
-[**⚙&nbsp;Install on MPC**](#install-on-the-mpc)
+[**⚙&nbsp;Install on MPC**](#install-on-the-mpc) &nbsp;·&nbsp;
+[**☕&nbsp;Support**](https://buymeacoffee.com/leirrhea)
 
 ![MPC Crossfader A/B - generator + Project Crossfader on the MPC](docs/preview.png)
 
